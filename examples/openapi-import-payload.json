@@ -1,0 +1,21 @@
+{
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {"title": "Demo API", "version": "1.0.0"},
+    "servers": [{"url": "http://localhost:8090"}],
+    "paths": {
+      "/catalog/items/{item_id}": {
+        "get": {
+          "operationId": "catalog.fetch",
+          "summary": "Fetch a catalog item",
+          "tags": ["catalog"],
+          "x-agent-policy": {
+            "readonly": true,
+            "caching": {"enabled": true, "ttl_seconds": 30}
+          },
+          "x-allowed-tenants": ["tenant-a"]
+        }
+      }
+    }
+  }
+}

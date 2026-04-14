@@ -1,0 +1,36 @@
+services:
+  mock-provider:
+    image: python:3.13-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "pip install --no-cache-dir fastapi uvicorn && uvicorn examples.mock_provider:app --host 0.0.0.0 --port 8090"
+    ports:
+      - "8090:8090"
+
+  mock-webhook:
+    image: python:3.13-slim
+    working_dir: /app
+    volumes:
+      - .:/app
+    command: sh -c "pip install --no-cache-dir fastapi uvicorn && uvicorn examples.mock_webhook_receiver:app --host 0.0.0.0 --port 8091"
+    ports:
+      - "8091:8091"
+
+  opentoolplane:
+    build: .
+    environment:
+      OPENTOOLPLANE_POLICY_FILE: /app/examples/policies.yaml
+      OPENTOOLPLANE_DB_PATH: /app/data/opentoolplane.db
+      OPENTOOLPLANE_AUTH_REQUIRED: "true"
+      OPENTOOLPLANE_API_KEYS: >-
+        [{"key_id":"admin","value":"otp-admin-local","scopes":["admin"]},{"key_id":"tenant-a","value":"otp-tenant-a-local","scopes":["invoke"],"tenant_id":"tenant-a"}]
+      OPENTOOLPLANE_TENANT_QUOTAS: >-
+        {"tenant-a":{"requests_per_minute":300,"max_concurrent_requests":10,"max_background_jobs":25}}
+    volumes:
+      - .:/app
+    ports:
+      - "8080:8080"
+    depends_on:
+      - mock-provider
+      - mock-webhook

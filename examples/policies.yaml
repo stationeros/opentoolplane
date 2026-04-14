@@ -1,0 +1,53 @@
+tools:
+  - name: catalog.get_item
+    description: Fetch a catalog item from the downstream provider
+    request:
+      method: GET
+      url_template: http://localhost:8090/catalog/items/{item_id}
+    policy:
+      readonly: true
+      timeout_ms: 3000
+      concurrency:
+        max_in_flight: 8
+      rate_limit:
+        enabled: true
+        capacity: 16
+        refill_per_second: 8
+      caching:
+        enabled: true
+        ttl_seconds: 60
+    allowed_tenants:
+      - tenant-a
+
+  - name: orders.create
+    description: Create an order against the downstream provider
+    request:
+      method: POST
+      url_template: http://localhost:8090/orders
+    policy:
+      idempotent: true
+      timeout_ms: 5000
+      retry:
+        max_attempts: 3
+        backoff_base_ms: 100
+        max_backoff_ms: 1000
+      concurrency:
+        max_in_flight: 4
+      rate_limit:
+        enabled: true
+        capacity: 8
+        refill_per_second: 4
+    allowed_tenants:
+      - tenant-a
+
+  - name: reports.daily
+    description: Fetch the daily report in background mode
+    request:
+      method: GET
+      url_template: http://localhost:8090/reports/daily
+    policy:
+      readonly: true
+      allow_background: true
+      timeout_ms: 5000
+    allowed_tenants:
+      - tenant-a

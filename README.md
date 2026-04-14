@@ -1,4 +1,4 @@
-# OpenToolplane v1.0.0
+# OpenToolplane v0.3.0
 
 **The control plane for safe, scalable agent tool and API execution.**
 
